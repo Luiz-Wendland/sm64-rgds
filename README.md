@@ -44,11 +44,11 @@ Tested for first launch, gameplay and settings on the RG DS Plus running Banana 
 
 ## Installation
 
-The current package is a private device-test build, not a public release. Download it from [Releases](https://github.com/Luiz-Wendland/sm64-rgds/releases). See the [changelog](CHANGELOG.md) for this build's details.
+The current package is available for private device testing only. See [Releases](https://github.com/Luiz-Wendland/sm64-rgds/releases). See the [changelog](CHANGELOG.md) for this build's details.
 
-Requires your own Super Mario 64 USA 1.0 N64 ROM. The ZIP does not include a ROM, generated cache or saves.
+Requires your own Super Mario 64 USA 1.0 N64 ROM. Game assets are prepared locally. The package is intended to exclude ROMs, generated caches and saves.
 
-See the [installation guide](docs/installation.md) for instructions.
+See the [installation guide](docs/installation.md) for instructions. See [release review](docs/release-review.md) for outstanding checks and [development documentation](docs/development/README.md) for source provenance.
 
 ## Credits
 

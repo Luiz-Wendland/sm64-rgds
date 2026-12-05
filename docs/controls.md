@@ -1,13 +1,32 @@
 # Controls
 
+## Gamepad
+
 | Input | Action |
 | --- | --- |
-| F2 + Start | Open the red settings menu |
-| F1 + Start | Exit the port normally |
+| F2 + Start | Open settings |
+| F1 + Start | Exit normally |
 | L / R | Change settings tab |
 | D-pad | Navigate settings |
 | A | Select or edit |
 | B | Go back or cancel |
-| Start in settings | Apply changes |
+| Start (in settings) | Apply changes |
 
-You can also use the lower touchscreen in the settings menu. Gameplay buttons are editable under **Controls**. **Original** targets 320×240 at 30 FPS, **Recommended** targets 320×240 at 60 FPS, and **Custom** recalls your last applied personal image settings. Image presets leave controls and audio alone.
+Gameplay buttons can be remapped under **Controls**.
+
+## Touchscreen (bottom screen)
+
+- Level map, HUD and music information.
+- Touch navigation and editing in the settings menu.
+
+## Image presets
+
+| Preset | Resolution | Presentation target |
+| --- | --- | --- |
+| Original | 320 × 240 | 30 FPS |
+| Recommended | 320 × 240 | 60 FPS |
+| Custom | Last applied personal image settings | User-selected target |
+
+Presets change image settings, not audio or controls. The original 30 Hz game logic is retained. Targets do not guarantee measured FPS.
+
+Use the game's normal save system before exiting. No save states or autosave are included.
