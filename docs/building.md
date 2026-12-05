@@ -21,7 +21,8 @@ This builds a private candidate without a ROM. It does not certify the target ro
 Run from the matching source checkout, using the actual installation archive:
 
 ```sh
-python3 -B tools/package_candidate.py --verify /path/to/sm64-rgds-release-1.0.zip
+cp /path/to/sm64-rgds-prebuilt.zip ./sm64-private-review.zip
+python3 -B tools/package_candidate.py --verify ./sm64-private-review.zip
 ```
 
 Package verification does not establish physical compatibility or permission to distribute. See [Release review](release-review.md) and [Development](development/README.md).
