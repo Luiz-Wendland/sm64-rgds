@@ -2,7 +2,7 @@
 
 Requires your own USA 1.0 N64 ROM of *Super Mario 64*. Game assets are prepared locally on first launch.
 
-## Device-test package (Anbernic RG DS Plus / Banana OS)
+## Prebuilt release (Anbernic RG DS Plus / Banana OS)
 
 1. Download `sm64-rgds-prebuilt.zip` from [Releases](https://github.com/Luiz-Wendland/sm64-rgds/releases/tag/v1.0.0).
 2. Extract the installation ZIP.
