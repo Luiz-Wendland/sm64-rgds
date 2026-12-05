@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.0.0 (2026-12-05) — Private device test
+## v1.0.0 (2026-12-05) — Device-test build
 
 - Dual-screen gameplay, illustrated minimaps and music banners.
 - English first-launch preparation with lower-screen progress.

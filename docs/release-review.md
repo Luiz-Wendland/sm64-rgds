@@ -1,6 +1,6 @@
 # Release review
 
-**Current status: private device-test candidate. Public redistribution has not been approved.**
+**Current status: v1.0.0 device-test build. The archive audit does not establish rights to third-party content.**
 
 | Field | Value |
 | --- | --- |
@@ -13,7 +13,7 @@
 
 The hash was calculated locally and matched against the GitHub asset digest. The release includes `SHA256SUMS`.
 
-## Maintainer checks before public distribution
+## Verification and remaining review
 
 - [x] Verify the current archive locally with `sha256sum` and `unzip -t`.
 - [x] Check archive inventory, the build manifest and the bundled minimap artwork with the [package verifier](building.md).
@@ -21,6 +21,6 @@ The hash was calculated locally and matched against the GitHub asset digest. The
 - [ ] Resolve redistribution terms and include all applicable notices (see [artwork](MINIMAP-ARTWORK.md), [menu notices](MENU-NOTICES.md) and [consolidation audit](FINAL-P4-CONSOLIDATION.md)).
 - [ ] Test fresh preparation, cache reuse, normal gameplay on both screens, settings, save/reload, suspend/resume, audio and normal exit on the exact binary.
 - [ ] Confirm the original map, music banners and menu function on the target hardware; distinguish presentation targets from measured performance.
-- [x] Attach the direct installation ZIP and `SHA256SUMS` to the private device-test release.
+- [x] Attach the direct installation ZIP and `SHA256SUMS` to the v1.0.0 release.
 
 Do not rename internal folders in an already-built ZIP: launchers, verifiers and save paths currently depend on them. Changing paths requires coordinated packaging and migration tests.

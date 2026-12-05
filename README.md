@@ -48,7 +48,7 @@ Early native GLES tests showed a promising performance foundation. Rather than r
 
 ## Installation
 
-The current package is available for private device testing only. See [Releases](https://github.com/Luiz-Wendland/sm64-rgds/releases). See the [changelog](CHANGELOG.md) for this build's details.
+Download the v1.0.0 device-test package from [Releases](https://github.com/Luiz-Wendland/sm64-rgds/releases). See the [changelog](CHANGELOG.md) for this build's details.
 
 Requires your own Super Mario 64 USA 1.0 N64 ROM. Game assets are prepared locally. The package is intended to exclude ROMs, generated caches and saves.
 
