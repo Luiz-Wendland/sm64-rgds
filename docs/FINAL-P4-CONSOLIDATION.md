@@ -1,0 +1,24 @@
+# SM64 RG DS Plus — P4 consolidation
+
+Scope: final P of the agreed five-round development cycle; no new game features, extensive gameplay census or long soak tests. Baseline P3 [e28df05](https://github.com/Luiz-Wendland/sm64ex-bananaos/commit/e28df05b7e21c039dc91cd9d807d93e4bee34247), both public workflows successful. See [P0](FINAL-P0-AUDIT.md), [P1](FINAL-P1-LOWER-SCREEN.md), [P2](FINAL-P2-PORTABLE.md), and [P3](FINAL-P3-RENDERER.md).
+
+| Stage | Consolidation |
+|---|---|
+| P4.1 | Reviewed actual patched GLES, cache, audio, resume/input, DRM and preparation ownership. Preserve existing game/render paths; no unnecessary rewrite. |
+| P4.2 | Move 65,552-byte initialized GL texture metadata array to runtime zero-initialized storage, initialize neutral slot explicitly. Remove obsolete README milestones from current instructions; preserve history separately. Correct misleading Linear menu label to 3-point; same option, saved value and sampler policy. |
+| P4.3 | Exact AArch64 requirements audit for game, loading helper and scanner. Public Ubuntu ARM64 build, not a target-rootfs or physical device certification. No additional device runtime library introduced. |
+| P4.4 | Existing installer uses exact ROM hash, validated profiles, canonical recipe identity, full generated-file hashes, lock, recoverable staged writes, stamp-last commit. Do not change these working runtime files or force regeneration just for P4. Reuse existing valid cache when the actual contracts/tool identity match; do not promise identical cache keys without verification. |
+| P4.5 | Same pinned ALO donor, GLES/Panfrost, native two-panel pipeline, original normal saves, current menu/controls and 30 Hz logic with 60 Hz presentation target. Update native builder and all public staging to copy required headers. |
+| P4.6 | Deterministic archive now has full member manifest, including launcher, helper, original artwork/credits and install profile. Archive verification rechecks whitelist, sizes, CRC/content hashes and mode, exact profile, source-only asset requirements and native dependency audit. Location-only repacking refreshes manifest; old candidates remain compatible with the index-only operation. |
+| P4.7 | Public source-only link and complete regressions, plus exact-package verification and tampering tests; no private Actions. |
+| P4.8 | Produce an integrated private device-test ZIP from the same committed source. Personal encrypted delivery may use a separate public-source build branch; ordinary public workflow publishes metadata only. Physical validation remains pending. |
+
+## Scope and provenance
+
+P3 public link recorded 8,455 vertex, 1,694 array, 3,758 Gfx, 1,123 script and 416 direct native reservations with zero unresolved structural rows, plus 47 terrain collisions. The existing real-ROM offline audit was performed against an earlier candidate; repeat the matching audit on the current package if needed. No ROM or extracted retail data supplied to the new public build. The P3 metadata review counted 3,565 remaining unclassified file-backed objects (269,884 bytes including aliases), 535 behavior-name candidates and unnamed data gaps. The large 65,552-byte `textures` table was identified directly in the P3 census and is now initialized in BSS. This is not evidence that the remaining objects are safe to distribute. The P4 public census reports current counts. The exact original minimap artwork has its separate third-party attribution and unresolved redistribution review. Do not publish unencrypted binaries or describe the candidate as a cleared public release.
+
+## Installation and short physical acceptance
+
+Close game first. Overwrite only package members in Ports; preserve `baserom.us.z64`, `conf/`, existing generated files, `res/`, `rom-offsets-us.json`. No mandatory cache reset. On the actual RG DS Plus verify startup/cache reuse, a brief normal gameplay segment with original map/banner/power HUD and stable FPS, the red menu and nearest/three-point filter, and one lid close/open in gameplay and with menu open. Confirm audio and input return, normal explicit save and reload. Check existing user configuration (including zero deadzone). If the lower scanout or GLES context is permanently lost, P2's bounded recovery/fallback remains as documented. Collect launch.log with firmware/build/resolution and BANANA_PROFILE if useful. Host/Mesa/QEMU and Ubuntu ARM64 link results do not prove hardware suspend, Panfrost speed, tearing, or target-rootfs compatibility. No save states, autosave, cheats, Vulkan, kernel changes, or further roadmap phases.
+
+The build manifest detects accidental archive changes; it is not an independent digital signature or license clearance. The install profile and canonical asset key remain separate. Exact verification from a matching checkout: `python3 -B tools/package_candidate.py --verify PATH`.

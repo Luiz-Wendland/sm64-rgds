@@ -1,0 +1,149 @@
+name: ROM-free vertex reservation regressions
+on:
+  push:
+    branches: ['experimental/rgds-rom-later']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  vertex-fixture:
+    if: github.repository == 'Luiz-Wendland/sm64ex-bananaos' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: AloUltraExt/sm64ex-alo
+          ref: 7ac5fa9c0e4b8dd4c42b06a08d32549da887e722
+          path: donor
+          persist-credentials: false
+      - name: Check local candidate builder CLI and syntax
+        run: |
+          bash -n tools/build_local_candidate.sh
+          bash tools/build_local_candidate.sh --help
+          if bash tools/build_local_candidate.sh; then exit 1; fi
+      - name: Inventory all public donor Gfx, GeoLayout and LevelScript source shapes
+        run: python3 -B tools/public_shape_census.py --donor donor --require-complete
+      - name: Install ARM64 cross compiler and QEMU
+        run: sudo apt-get update && sudo apt-get install -y gcc-aarch64-linux-gnu qemu-user python3-pil libpng-dev zlib1g-dev build-essential libsdl2-dev libgles-dev libegl-dev libegl-mesa0 libgl1-mesa-dri
+      - name: Verify opt-in P0 frame, input, CPU and Panfrost telemetry
+        run: |
+          python3 -B tests/romfree-profile.py donor
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-profile.py donor
+      - name: Verify P2 firmware signals, audio recovery, durable saves and DRM ownership
+        run: |
+          python3 -B tests/romfree-portable.py donor
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-portable.py donor
+      - name: Verify P3 exact texture cache, GLES shader and framebuffer behavior
+        run: |
+          python3 -B tests/romfree-renderer.py donor
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-renderer.py donor
+      - name: Verify zero deadzone defaults, persisted legacy profiles and original stick filter
+        run: python3 -B tests/romfree-deadzone.py donor
+      - name: Verify target ABI audit against synthetic AArch64 libraries
+        run: python3 -B tests/romfree-target-abi.py
+      - name: Verify local terrain minimaps for every playable area
+        run: python3 -B tests/romfree-minimap.py donor
+      - name: Verify original local artwork precedence and ROM-local HUD
+        run: python3 -B tests/romfree-artwork.py
+      - name: Verify P1 retained composition against exact P0 renderer and scaled DRM writes
+        run: |
+          git fetch --no-tags --depth=1 origin ac5479f4265a020d3ae2bcff1607223ce5581581
+          git show ac5479f4265a020d3ae2bcff1607223ce5581581:src/banana_ui.c > "$RUNNER_TEMP/p0-banana-ui.c"
+          python3 -B tests/romfree-lower-cache.py "$RUNNER_TEMP/p0-banana-ui.c"
+          python3 -B tests/romfree-bottom-delta.py
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-bottom-delta.py
+      - name: Verify original upper-only power meter and unchanged lower HUD
+        run: |
+          python3 -B tests/romfree-power.py donor
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-power.py donor
+      - name: Verify common red menu, remembered presets and physical chord state
+        run: python3 -B tests/romfree-menu.py
+      - name: Verify native 30 Hz and interpolated 60 Hz donor frame ownership
+        run: |
+          python3 -B tests/romfree-rate.py donor
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-rate.py donor
+      - name: Verify native SHA256 anchor search parity and cursor bounds
+        run: python3 -B tests/romfree-anchor-scan.py
+      - name: Verify direct offset hints, command guards and shared decompression
+        run: python3 -B tests/romfree-fastboot.py
+      - name: Verify clean source-only build rules against pinned donor
+        run: python3 -B tests/romfree-source-only.py donor
+      - name: Verify public texture map and generated real path references
+        run: |
+          python3 -B tools/texture_rom.py verify-public-map --donor donor
+          python3 -B tests/romfree-textures.py
+      - name: Verify special-image extents and compare synthetic sky and cake with donor
+        run: |
+          python3 -B tools/special_texture_rom.py verify-public-map --donor donor
+          make -s -C donor/tools skyconv
+          python3 -B tests/romfree-special-textures.py donor/tools/skyconv
+      - name: Verify deferred skybox mapping and native deduplicated pointer loader
+        run: |
+          python3 -B tests/romfree-runtime-sky.py
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-runtime-sky.py
+      - name: Verify native sequence and bank-set serialization
+        run: |
+          python3 -B tools/sequence_rom.py verify-public-map --donor donor
+          python3 -B tests/romfree-sequences.py
+      - name: Verify native sound-bank serialization
+        run: |
+          python3 -B tools/sound_bank_rom.py verify-public-map --donor donor
+          python3 -B tests/romfree-sound-banks.py donor
+      - name: Verify pinned source-resource inventory and transactional ZIP writer
+        run: |
+          python3 -B tests/romfree-source-png.py
+          python3 -B tools/basepack_rom.py verify-public --donor donor
+          python3 -B tests/romfree-basepack.py
+      - name: Run pointer-free collision and animation reservations on host and ARM64
+        run: |
+          python3 -B tests/romfree-arrays.py
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-arrays.py
+      - name: Run Fast3D display-list conversion and linker fixup tests
+        run: |
+          python3 -B tests/romfree-gfx.py
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-gfx.py
+      - name: Differential test of actual pinned donor lighting and texture block macros
+        run: python3 -B tests/romfree-gfx-donor.py donor
+      - name: Verify native scene and level script loader on host and ARM64
+        run: |
+          python3 -B tests/romfree-scripts.py
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-scripts.py
+      - name: Differential test of actual donor PC control scripts
+        run: |
+          python3 -B tests/romfree-scripts-donor.py donor
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-scripts-donor.py donor
+      - name: Verify complete linked-data census on synthetic ELF
+        run: python3 -B tests/romfree-audit.py
+      - name: Verify private package whitelist and local input import
+        run: python3 -B tests/romfree-package.py
+      - name: Verify exact direct data section removal and restoration
+        run: |
+          python3 -B tests/romfree-direct.py
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-direct.py
+      - name: Verify ROM-independent vertex and array manifests and deferred local reconstruction
+        run: |
+          python3 -B tests/romfree-deferred.py
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-deferred.py
+      - name: Verify ROM-independent Gfx, scene, level and animation contracts
+        run: |
+          python3 -B tests/romfree-deferred-commands.py
+          TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-deferred-commands.py
+      - name: Verify first-boot graphical preparation helper
+        run: SM64_LOADING_PREVIEW_DIR="$RUNNER_TEMP/sm64-loading-preview" python3 -B tests/romfree-loading.py
+      - name: Upload ROM-free first-boot UI previews
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm64-firstboot-ui-preview
+          path: ${{ runner.temp }}/sm64-loading-preview/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Verify combined source staging and first-boot cache
+        run: python3 -B tests/romfree-install.py
+      - name: Run exact loader and NOBITS assertions on host
+        run: python3 -B tests/romfree-vertices.py
+      - name: Run exact AArch64 loader under QEMU
+        run: TEST_CC=aarch64-linux-gnu-gcc python3 -B tests/romfree-vertices.py

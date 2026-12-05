@@ -1,0 +1,248 @@
+name: SM64 final review personal device-test ZIP (encrypted)
+on:
+  push:
+    branches: ['test/rgds-sm64-final-review-20261205']
+    paths:
+      - '.github/workflows/romfree-public-reference.yml'
+      - 'tools/device-test-recipient.pem'
+      - 'tools/**'
+      - 'minimap.pack'
+      - 'docs/MINIMAP-ARTWORK.md'
+      - 'src/**'
+      - 'alo-hook.patch'
+      - 'Super Mario 64 Two Screens.sh'
+      - 'tests/romfree-target-abi.py'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: public-romfree-reference-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  reference:
+    if: github.repository == 'Luiz-Wendland/sm64ex-bananaos' && github.event.repository.private == false
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: AloUltraExt/sm64ex-alo
+          ref: 7ac5fa9c0e4b8dd4c42b06a08d32549da887e722
+          path: donor
+          persist-credentials: false
+      - name: Install public ARM64 toolchain and development headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential git pkg-config python3 python3-pil libsdl2-dev libdrm-dev libgles2-mesa-dev libpng-dev zlib1g-dev
+      - name: Compile and differential-test native ARM64 SHA256 scanner
+        run: |
+          gcc -std=c11 -O3 -Wall -Wextra -Werror -fPIC -shared tools/anchor_scan.c -o "$RUNNER_TEMP/anchor-scan.so"
+          python3 -B tests/romfree-anchor-scan.py --library "$RUNNER_TEMP/anchor-scan.so"
+      - name: Stage only public sources and ROM-independent resource declarations
+        run: |
+          git -C donor apply "$PWD/alo-hook.patch"
+          cp src/banana_*.c src/banana_*.h donor/src/extras/
+          cp tools/collision-us.inc tools/collision.ld tools/collision_recipe.py tools/link_collision.py donor/src/extras/
+          python3 -B tools/stage_source_only.py --reference --donor donor --contracts "$RUNNER_TEMP/reference-metadata"
+          test -z "$(find donor -type f \( -iname '*.z64' -o -iname '*.n64' -o -iname '*.v64' \) -print -quit)"
+      - name: Link actual ARM64 reference without ROM or extracted assets
+        working-directory: donor
+        run: |
+          make -j2 banana-romfree-reference EXE=build/us_pc/reference.elf \
+            NOEXTRACT=1 VERSION=us EXTERNAL_DATA=1 CROSS= CC=gcc CXX=g++ \
+            TARGET_ARCH=armv8-a SDLCONFIG=sdl2-config BANANA_DRM_CFLAGS="$(pkg-config --cflags libdrm)" \
+            USE_GLES=1 HIGH_FPS_PC=1 BANANA_SECOND=1 BANANA_ROM_TABLES=1 BANANA_ROM_COLLISION=1
+          readelf -h build/us_pc/reference.elf
+      - name: Derive deferred contracts without accessing ROM
+        run: |
+          python3 -B tools/vertex_rom.py export-deferred --donor donor --elf donor/build/us_pc/reference.elf --out "$RUNNER_TEMP/reference-metadata/vertices-us.json"
+          python3 -B tools/array_rom.py export-deferred --donor donor --elf donor/build/us_pc/reference.elf --out "$RUNNER_TEMP/reference-metadata/arrays-us.json"
+          python3 -B tools/gfx_rom.py export-deferred --donor donor --elf donor/build/us_pc/reference.elf --out "$RUNNER_TEMP/reference-metadata/gfx-us.json"
+          python3 -B tools/script_rom.py export-deferred --donor donor --elf donor/build/us_pc/reference.elf --arrays "$RUNNER_TEMP/reference-metadata/arrays-us.json" --out "$RUNNER_TEMP/reference-metadata/scripts-us.json"
+          python3 -B tools/source_png_rom.py --deferred --generated-port-art --donor donor --elf donor/build/us_pc/reference.elf --out "$RUNNER_TEMP/reference-metadata/source-png-us.json"
+          python3 -B tools/direct_rom.py export-deferred --donor donor --elf donor/build/us_pc/reference.elf --out "$RUNNER_TEMP/reference-metadata/direct-us.json"
+          test -s "$RUNNER_TEMP/reference-metadata/special-us.json"
+      - name: Stage fresh public sources for the reservation candidate
+        run: |
+          git -C donor reset --hard HEAD
+          git -C donor clean -fdx
+          git -C donor apply "$PWD/alo-hook.patch"
+          cp src/banana_*.c src/banana_*.h donor/src/extras/
+          cp tools/collision-us.inc tools/collision.ld tools/collision_recipe.py tools/link_collision.py donor/src/extras/
+          python3 -B tools/stage_source_only.py --donor donor --contracts "$RUNNER_TEMP/reference-metadata"
+          test -z "$(find donor -type f \( -iname '*.z64' -o -iname '*.n64' -o -iname '*.v64' \) -print -quit)"
+      - name: Link actual ARM64 reservation candidate without ROM
+        working-directory: donor
+        run: |
+          make -j2 banana-romfree-elf EXE=build/us_pc/game.elf \
+            NOEXTRACT=1 VERSION=us EXTERNAL_DATA=1 CROSS= CC=gcc CXX=g++ \
+            TARGET_ARCH=armv8-a SDLCONFIG=sdl2-config BANANA_DRM_CFLAGS="$(pkg-config --cflags libdrm)" \
+            USE_GLES=1 HIGH_FPS_PC=1 BANANA_SECOND=1 BANANA_ROM_TABLES=1 BANANA_ROM_COLLISION=1 \
+            BANANA_ROM_VERTICES=1 BANANA_ROM_ARRAYS=1 BANANA_ROM_GFX=1 BANANA_ROM_SCRIPTS=1
+      - name: Compile the standalone first-boot loading helper for ARM64
+        run: |
+          gcc -std=c11 -O2 -Wall -Wextra -Werror tools/firstboot_loading.c -o "$RUNNER_TEMP/prepare-loading" $(sdl2-config --cflags --libs)
+          readelf -h "$RUNNER_TEMP/prepare-loading"
+      - name: Record exact ARM64 candidate ABI requirements
+        run: |
+          TEST_CC=gcc python3 -B tests/romfree-target-abi.py
+          python3 -B tools/audit_target_abi.py donor/build/us_pc/game.elf "$RUNNER_TEMP/prepare-loading" "$RUNNER_TEMP/anchor-scan.so" --out "$RUNNER_TEMP/reference-metadata/target-abi.json"
+      - name: Exercise public audit and package regression fixtures
+        run: |
+          python3 -B tests/romfree-public-review.py
+          python3 -B tests/romfree-package.py
+          python3 -B tests/romfree-source-png.py
+          python3 -B tests/romfree-offline-audit.py
+      - name: Verify all native reservations and census remaining data without ROM
+        run: |
+          python3 -B - "$RUNNER_TEMP/reference-metadata" donor/build/us_pc/game.elf <<'PY'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0, "tools")
+          import audit_remaining as audit
+          import stage_geometry as geo
+          import source_png_rom as extra
+          import basepack_rom as base
+          root, elf = map(Path, sys.argv[1:])
+          source_rows=base.read_sources()
+          recipe=extra.load(root/extra.NAME,source_rows)
+          assert recipe is not None and recipe["format"]==5
+          assert not extra.local_rows(source_rows,recipe), "unexpected external source resource dependency"
+          # Simulate a ROM with no matching custom images: all active
+          # complementary PNGs must still be generated without extra files.
+          images, missing = extra.resolve_images(recipe,source_rows,b"synthetic-no-custom-assets")
+          assert not missing and len(images)==len(extra.active_rows(source_rows,recipe))
+          print("PUBLIC_ROM_ONLY_PNG_GATE",len(images),"active complementary images; zero additional source files")
+          extra.verify_linked_exclusions(recipe,source_rows,elf)
+          print("PUBLIC_OPTIONAL_PNG_GATE",len(extra.excluded_paths(recipe)),"unlinked fixed paths; verified against both native links")
+          contracts = geo.load_contracts(root)
+          assert set(contracts) == {"vertices", "arrays", "gfx", "scripts"}
+          for name, mod, _ in geo.groups(contracts):
+              mod.verify(elf, contracts[name])
+              print("PUBLIC_RESERVATION_CONTRACT", name, json.dumps(contracts[name]["inventory"], sort_keys=True))
+          import direct_rom
+          contracts["direct"] = direct_rom.load(root / "direct-us.json")
+          direct_rom.verify(elf, contracts["direct"])
+          print("PUBLIC_RESERVATION_CONTRACT", "direct", json.dumps(contracts["direct"]["inventory"], sort_keys=True))
+          native_elf = audit.Elf(elf)
+          report = audit.inventory(native_elf, contracts, None)
+          signatures = audit.residual_signatures(native_elf, contracts)
+          (root / "public-residual-signatures.json").write_text(json.dumps(signatures,sort_keys=True,separators=(",",":"))+"\n")
+          print("PUBLIC_RESIDUAL_SIGNATURES",len(signatures["rows"]),"hash-only named-object candidates")
+          print("PUBLIC_LINK_CENSUS", json.dumps({k: report[k] for k in ("status", "counts", "contract_unresolved", "direct_rom_matches")}, sort_keys=True))
+          assert not any(row["name"].startswith("dAmpUnused3D") for row in report["objects"]), "dead Amp data remains linked"
+          review = report["public_metadata_review"]
+          print("PUBLIC_METADATA_REVIEW", json.dumps({k:v for k,v in review.items() if k!="largest_unclassified"}, sort_keys=True))
+          for row in report["uncovered_data_gaps"]:
+              print("PUBLIC_DATA_GAP", json.dumps(row, sort_keys=True))
+          for row in review["largest_unclassified"]:
+              print("PUBLIC_REVIEW_OBJECT", row["name"], row["size"], row["section"])
+          assert not review["missing_fixup_shapes"], "contract fixup census incomplete"
+          assert not review["missing_span_shapes"], "loader span census incomplete"
+          for row in report["reserved_names_in_file"]:
+              print("RESERVED OBJECT STILL FILE BACKED", row["name"], row["size"])
+          for row in report["unresolved_linked_objects"]:
+              print("UNRESOLVED OBJECT", row["name"], row["size"], row["reasons"])
+          # Publish only the source-only inventory, not an ELF, raw data,
+          # ROM, extracted resources or a reference executable.
+          (root / "public-linked-census.json").write_text(json.dumps(report,sort_keys=True,separators=(",",":"))+"\n")
+          assert not report["reserved_names_in_file"], "reserved source asset still present in ELF"
+          assert not any(row["name"]=="textures" and row["size"]==65552 for row in report["objects"]), "P3 texture metadata must be runtime-initialized BSS"
+          assert not any(d["unresolved"] for d in contracts.values()), "unresolved structural contracts"
+          print("No ROM comparison, no retail first-boot validation, no release clearance.")
+          PY
+      - name: Exercise complete installation archive assembly without ROM
+        run: |
+          python3 -B tools/package_candidate.py --elf donor/build/us_pc/game.elf \
+            --contracts "$RUNNER_TEMP/reference-metadata" --loading "$RUNNER_TEMP/prepare-loading" --scanner "$RUNNER_TEMP/anchor-scan.so" \
+            --out "$RUNNER_TEMP/sm64-private-smoke.zip"
+          python3 -B - "$RUNNER_TEMP/sm64-private-smoke.zip" <<'PY'
+          import sys, zipfile
+          from pathlib import Path, PurePosixPath
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              names = z.namelist()
+              assert z.testzip() is None
+              assert z.read("sm64ex-alo-exp/minimap.pack") == Path("minimap.pack").read_bytes()
+              assert z.read("sm64ex-alo-exp/MINIMAP-ARTWORK.md") == Path("docs/MINIMAP-ARTWORK.md").read_bytes()
+              assert any(n.endswith("/game.elf") for n in names)
+              assert any(n.endswith("/prepare-loading") for n in names)
+              assert any(n.endswith("/tools/anchor-scan.so") for n in names)
+              assert any(n.endswith("/tools/install-profile.json") for n in names)
+              assert not any(PurePosixPath(n).suffix.lower() in {".z64",".n64",".v64",".png",".arm64",".zip"} for n in names)
+              print("PUBLIC_PACKAGE_SMOKE", len(names), "members, ROM-free assembly only; not uploaded")
+          PY
+          python3 -B tools/package_candidate.py --verify "$RUNNER_TEMP/sm64-private-smoke.zip" > "$RUNNER_TEMP/reference-metadata/package-verification.log"
+          tail -n 2 "$RUNNER_TEMP/reference-metadata/package-verification.log"
+          mkdir "$RUNNER_TEMP/sm64-test-delivery"
+          sha256sum "$RUNNER_TEMP/sm64-private-smoke.zip" | cut -d' ' -f1 > "$RUNNER_TEMP/sm64-test-delivery/zip-sha256.txt"
+          openssl cms -encrypt -binary -aes-256-gcm -outform DER \
+            -in "$RUNNER_TEMP/sm64-private-smoke.zip" \
+            -out "$RUNNER_TEMP/sm64-test-delivery/sm64-test.zip.cms" tools/device-test-recipient.pem
+          printf '%s\n' "$GITHUB_SHA" > "$RUNNER_TEMP/sm64-test-delivery/build-commit.txt"
+          printf '%s\n' '590625707cec593eaba9775d493d455f8b0ad651' > "$RUNNER_TEMP/sm64-test-delivery/source-commit.txt"
+          cp "$RUNNER_TEMP/reference-metadata/target-abi.json" "$RUNNER_TEMP/sm64-test-delivery/"
+          rm -f "$RUNNER_TEMP/sm64-private-smoke.zip"
+      - name: Publish encrypted personal device-test package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm64-rgds-final-personal-test
+          path: ${{ runner.temp }}/sm64-test-delivery/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Assemble offline first-boot audit kit (metadata and source only)
+        run: |
+          python3 -B - "$RUNNER_TEMP/reference-metadata" "$RUNNER_TEMP/rom-audit-kit" <<'PY'
+          import sys, shutil, json, hashlib
+          from pathlib import Path
+          sys.path.insert(0,"tools")
+          import prepare_install as install
+          root, kit = map(Path,sys.argv[1:])
+          kit.mkdir()
+          source=set(install.REQUIRED)|{"direct_rom.py","goddard_rom.py","audit_firstboot.py","anchor_scan.c"}
+          contracts={"vertices-us.json","arrays-us.json","gfx-us.json","scripts-us.json","direct-us.json",
+                     "special-us.json","source-png-us.json","public-residual-signatures.json"}
+          for directory,names in ((Path("tools"),source),(root,contracts)):
+              for name in sorted(names):
+                  p=directory/name
+                  assert p.is_file() and not p.is_symlink()
+                  assert p.suffix in (".py",".json",".inc") or name=="anchor_scan.c"
+                  shutil.copyfile(p,kit/name)
+          (kit/"README-audit.txt").write_text(
+              "Offline developer audit, not a game ZIP. Python 3 only; no ROM upload or compilation.\n"
+              "Run: python3 audit_firstboot.py --rom /path/to/baserom.us.z64 --report rom-audit.json\n"
+              "Only the JSON report is retained; no original assets are in this kit.\n"
+              "A successful report still requires on-device testing and redistribution review.\n")
+          print("PUBLIC_OFFLINE_AUDIT_KIT",len(list(kit.iterdir())),"source and metadata files only")
+          PY
+      - name: Publish offline first-boot audit kit
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm64-rom-firstboot-audit-kit
+          path: ${{ runner.temp }}/rom-audit-kit/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish structural census only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-linked-census
+          path: ${{ runner.temp }}/reference-metadata/public-linked-census.json
+          if-no-files-found: ignore
+          retention-days: 3
+      - name: Publish ARM64 ABI requirements only
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sm64-target-abi-requirements
+          path: ${{ runner.temp }}/reference-metadata/target-abi.json
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Remove non-distributable reference and intermediates
+        if: always()
+        run: |
+          rm -rf donor/build "$RUNNER_TEMP/reference-metadata" "$RUNNER_TEMP/prepare-loading" "$RUNNER_TEMP/anchor-scan.so" "$RUNNER_TEMP/sm64-private-smoke.zip" "$RUNNER_TEMP/rom-audit-kit"
+          rm -rf "$RUNNER_TEMP/sm64-test-delivery"
+          echo "Only encrypted personal test archive and metadata uploaded."
