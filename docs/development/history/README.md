@@ -1,5 +1,8 @@
 # Historical development records
 
+- [Development retrospective: why this approach was selected](architecture.md)
+- [Earlier hardware and architecture experiments](legacy-experiments.md)
+
 This repository preserves the original source snapshot, local audit reports, test procedures, artwork attribution and device-test documentation. The historical revision and run identifiers below are metadata, not links or build dependencies. Previous Git commits and expiring Actions artifacts are not reproduced.
 
 - [ROM-free development history](../../ROMFREE-HISTORY.md)

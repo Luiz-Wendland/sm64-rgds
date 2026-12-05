@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="branding/icon.png" alt="SM64 RGDS" width="128" />
+  <img src="branding/icon.webp" alt="Power Star" width="128" />
 </p>
 
 <h1 align="center">SM64 RGDS</h1>
@@ -41,6 +41,10 @@ Both screens were captured together on an RG DS Plus running Banana OS 0.6.0.1.
 ## Compatibility
 
 Tested for first launch, gameplay and settings on the RG DS Plus running Banana OS 0.6.0.1. Other devices and firmware are untested. The full game and sustained performance have not been certified by these checks.
+
+## Development history
+
+Early native GLES tests showed a promising performance foundation. Rather than replace that renderer, we built on GASQBDUV's dual-screen adaptation and worked through platform, menu, resource and ROM-independent preparation problems. See the [development retrospective](docs/development/history/architecture.md) and [historical hardware measurements](docs/development/history/legacy-experiments.md) for why this route was selected.
 
 ## Installation
 
