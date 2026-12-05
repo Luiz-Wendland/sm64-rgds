@@ -15,13 +15,16 @@
   <a href="docs/building.md">Building</a>
 </p>
 
+This project builds on [GASQBDUV's original Super Mario 64 port for Banana OS](https://github.com/GASQBDUV/sm64ex-bananaos). Their work on the dual-screen adaptation is the foundation of SM64 RGDS.
+
 ## Features
 
-- Upper-screen gameplay with a lower-screen minimap and HUD.
-- Illustrated maps and music banners, with a terrain-map fallback.
-- Original 30 Hz game logic and 30 or 60 FPS presentation targets.
-- Red settings menu with image presets, a remembered Custom setup and button remapping.
-- English first-launch progress with game assets prepared from your own ROM.
+- Dual-screen support with gameplay on the upper screen.
+- Live level maps, HUD and music information on the lower screen.
+- Illustrated minimaps with a terrain-map fallback.
+- Original 30 Hz game logic with optional 60 FPS interpolation.
+- Image presets, button remapping and audio settings.
+- Game assets prepared locally from your own ROM on first launch.
 
 | Gameplay (top screen) | Minimap (bottom screen) |
 | :---: | :---: |
@@ -37,11 +40,11 @@ Both screens were captured together on an RG DS Plus running Banana OS 0.6.0.1.
 
 ## Compatibility
 
-First launch, gameplay and the settings screen were observed on **RG DS Plus / Banana OS 0.6.0.1**. Other hardware and firmware are untested here.
+Tested for first launch, gameplay and settings on the RG DS Plus running Banana OS 0.6.0.1. Other devices and firmware are untested. The full game and sustained performance have not been certified by these checks.
 
 ## Installation
 
-Download the private test package from [Releases](https://github.com/Luiz-Wendland/sm64-rgds/releases). See the [changelog](CHANGELOG.md) for this build's details.
+The current package is a private device-test build, not a public release. Download it from [Releases](https://github.com/Luiz-Wendland/sm64-rgds/releases). See the [changelog](CHANGELOG.md) for this build's details.
 
 Requires your own Super Mario 64 USA 1.0 N64 ROM. The ZIP does not include a ROM, generated cache or saves.
 
@@ -49,6 +52,10 @@ See the [installation guide](docs/installation.md) for instructions.
 
 ## Credits
 
-- [AloUltraExt/sm64ex-alo](https://github.com/AloUltraExt/sm64ex-alo) — donor port and interpolation.
-- [Epic0522 and the SM64 3DS Ultimate contributors](docs/MINIMAP-ARTWORK.md) — illustrated maps, music banners and artwork credits.
-- [Luiz-Wendland](https://github.com/Luiz-Wendland/sm64ex-bananaos) — Banana OS and RG DS integration.
+- [GASQBDUV/sm64ex-bananaos](https://github.com/GASQBDUV/sm64ex-bananaos) — original Banana OS dual-screen port, lower-screen rendering and integration. Special thanks for making this project possible.
+- [Epic0522/Super Mario 64 3DS Port Ultimate](https://github.com/Epic0522/Super-Mario-64-3ds-port---Ultimate) — minimap and HUD design, illustrated maps and music banners. Full artwork attribution: [MINIMAP-ARTWORK.md](docs/MINIMAP-ARTWORK.md).
+- [AloUltraExt/sm64ex-alo](https://github.com/AloUltraExt/sm64ex-alo), [sm64pc/sm64ex](https://github.com/sm64pc/sm64ex) and [n64decomp/sm64](https://github.com/n64decomp/sm64) — native port and decompilation lineage.
+- [cacuracaptors/oot-miyoomini](https://github.com/cacuracaptors/oot-miyoomini) — options menu design; see [menu notices](docs/MENU-NOTICES.md).
+- [JorreFog/BananaLinux](https://github.com/JorreFog/BananaLinux) — Banana OS and the handheld platform.
+
+Super Mario 64 belongs to Nintendo. This is an unofficial fan project. The GPL notice for port code does not license third-party artwork or Nintendo content. Public redistribution clearance remains under review.
