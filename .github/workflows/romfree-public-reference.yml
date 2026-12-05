@@ -1,17 +1,6 @@
 name: SM64 final review personal device-test ZIP (encrypted)
 on:
-  push:
-    branches: ['test/rgds-sm64-final-review-20261205']
-    paths:
-      - '.github/workflows/romfree-public-reference.yml'
-      - 'tools/device-test-recipient.pem'
-      - 'tools/**'
-      - 'minimap.pack'
-      - 'docs/MINIMAP-ARTWORK.md'
-      - 'src/**'
-      - 'alo-hook.patch'
-      - 'Super Mario 64 Two Screens.sh'
-      - 'tests/romfree-target-abi.py'
+  # Personal encrypted candidates are explicitly requested, never automatic.
   workflow_dispatch:
 permissions:
   contents: read
@@ -20,7 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   reference:
-    if: github.repository == 'Luiz-Wendland/sm64ex-bananaos' && github.event.repository.private == false
+    if: github.repository == 'Luiz-Wendland/sm64-rgds' && github.event.repository.private == false
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 30
     steps:

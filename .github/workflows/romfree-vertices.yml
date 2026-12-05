@@ -1,14 +1,14 @@
 name: ROM-free vertex reservation regressions
 on:
   push:
-    branches: ['experimental/rgds-rom-later']
+    branches: ['main']
   pull_request:
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   vertex-fixture:
-    if: github.repository == 'Luiz-Wendland/sm64ex-bananaos' && github.event.repository.private == false
+    if: github.repository == 'Luiz-Wendland/sm64-rgds' && github.event.repository.private == false
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4

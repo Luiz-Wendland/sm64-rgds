@@ -7,7 +7,7 @@
 | Tag | [v1.0.0](https://github.com/Luiz-Wendland/sm64-rgds/releases/tag/v1.0.0) |
 | Current asset | `sm64-rgds-release-1.0.zip` |
 | SHA-256 (GitHub asset metadata) | `56176a939841e61f829f523e36a70c95a07f82a678758bc90c5cf398bd057b81` |
-| Original source | [`78623d3`](https://github.com/Luiz-Wendland/sm64ex-bananaos/commit/78623d3d69428459c90f3bbfa4e6138102b8c320) |
+| Original source | `78623d3` ([local provenance](development/README.md)) |
 | Initial release snapshot | [`ff47987`](https://github.com/Luiz-Wendland/sm64-rgds/commit/ff47987b94d14c03dfcf96b5f1b577b89338f2d3) |
 | Device | RG DS Plus / Banana OS 0.6.0.1 |
 

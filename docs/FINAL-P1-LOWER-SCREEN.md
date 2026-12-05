@@ -1,6 +1,6 @@
 # SM64 RG DS Plus — P1 lower-screen optimization
 
-Baseline: [ac5479f](https://github.com/Luiz-Wendland/sm64ex-bananaos/commit/ac5479f4265a020d3ae2bcff1607223ce5581581), P0. The original BMMP artwork, ROM-local HUD, layout, marker coordinates, power-meter state machine, music, top renderer and game timing stay unchanged.
+Baseline: `ac5479f4265a020d3ae2bcff1607223ce5581581` (historical revision), P0. The original BMMP artwork, ROM-local HUD, layout, marker coordinates, power-meter state machine, music, top renderer and game timing stay unchanged.
 
 | Stage | Implementation |
 |---|---|

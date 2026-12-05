@@ -1,6 +1,6 @@
 # SM64 RG DS Plus — P0 final technical audit
 
-Baseline: `211dbdb54883850f7379b481e6b137c6e2fcf005`, branch experimental/rgds-rom-later. Donor: AloUltraExt/sm64ex-alo `7ac5fa9c0e4b8dd4c42b06a08d32549da887e722`. Existing physical FPS is reported good by the maintainer; preserve it. Baseline public regressions [47555191101](https://github.com/Luiz-Wendland/sm64ex-bananaos/actions/runs/47555191101) and ARM64 link [47555191140](https://github.com/Luiz-Wendland/sm64ex-bananaos/actions/runs/47555191140) succeeded.
+Baseline: `211dbdb54883850f7379b481e6b137c6e2fcf005`, branch experimental/rgds-rom-later. Donor: AloUltraExt/sm64ex-alo `7ac5fa9c0e4b8dd4c42b06a08d32549da887e722`. Existing physical FPS is reported good by the maintainer; preserve it. Baseline public regressions 47555191101 (historical run `47555191101`) and ARM64 link 47555191140 (historical run `47555191140`) succeeded.
 
 ## P0.1 / P0.5 — source audit
 

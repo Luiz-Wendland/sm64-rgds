@@ -1,6 +1,6 @@
 # SM64 RG DS Plus — P4 consolidation
 
-Scope: final P of the agreed five-round development cycle; no new game features, extensive gameplay census or long soak tests. Baseline P3 [e28df05](https://github.com/Luiz-Wendland/sm64ex-bananaos/commit/e28df05b7e21c039dc91cd9d807d93e4bee34247), both public workflows successful. See [P0](FINAL-P0-AUDIT.md), [P1](FINAL-P1-LOWER-SCREEN.md), [P2](FINAL-P2-PORTABLE.md), and [P3](FINAL-P3-RENDERER.md).
+Scope: final P of the agreed five-round development cycle; no new game features, extensive gameplay census or long soak tests. Baseline P3 `e28df05b7e21c039dc91cd9d807d93e4bee34247` (historical revision), both public workflows successful. See [P0](FINAL-P0-AUDIT.md), [P1](FINAL-P1-LOWER-SCREEN.md), [P2](FINAL-P2-PORTABLE.md), and [P3](FINAL-P3-RENDERER.md).
 
 | Stage | Consolidation |
 |---|---|

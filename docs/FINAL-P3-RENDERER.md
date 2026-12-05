@@ -1,6 +1,6 @@
 # SM64 RG DS Plus — P3 technical evolution and fidelity
 
-Baseline P2 [bc0ca95](https://github.com/Luiz-Wendland/sm64ex-bananaos/commit/bc0ca950f3ca40cf6890340574f89b44939bbf93); public [regressions](https://github.com/Luiz-Wendland/sm64ex-bananaos/actions/runs/47558758909) and [ARM64 link](https://github.com/Luiz-Wendland/sm64ex-bananaos/actions/runs/47558758853) passed. Donor AloUltraExt/sm64ex-alo 7ac5fa9c0e4b8dd4c42b06a08d32549da887e722. Actual target: VERSION=us, EXTERNAL_DATA=1, USE_GLES=1, HIGH_FPS_PC=1, BANANA_SECOND=1, TARGET_ARCH=armv8-a, default compiler optimization -O2. Preserve good existing performance, no speculative -Ofast/LTO or Vulkan.
+Baseline P2 `bc0ca950f3ca40cf6890340574f89b44939bbf93` (historical revision); public regressions (historical run `47558758909`) and ARM64 link (historical run `47558758853`) passed. Donor AloUltraExt/sm64ex-alo 7ac5fa9c0e4b8dd4c42b06a08d32549da887e722. Actual target: VERSION=us, EXTERNAL_DATA=1, USE_GLES=1, HIGH_FPS_PC=1, BANANA_SECOND=1, TARGET_ARCH=armv8-a, default compiler optimization -O2. Preserve good existing performance, no speculative -Ofast/LTO or Vulkan.
 
 ## P3.1 — selective comparison of other ports
 

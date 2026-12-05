@@ -1,6 +1,6 @@
 # Building from Source
 
-This repository contains the source snapshot of [`78623d3`](https://github.com/Luiz-Wendland/sm64ex-bananaos/commit/78623d3d69428459c90f3bbfa4e6138102b8c320) plus release documentation and branding. The original development repository retains the build history. The [v1.0.0 tag](https://github.com/Luiz-Wendland/sm64-rgds/tree/v1.0.0) identifies the initial release snapshot, not the original build commit.
+This repository contains the source used for the device-test package. Original build revision: `78623d3d69428459c90f3bbfa4e6138102b8c320`; the [v1.0.0 tag](https://github.com/Luiz-Wendland/sm64-rgds/tree/v1.0.0) identifies the local source snapshot. No other maintainer repository is required for the current source build. See [development history](development/README.md).
 
 ## Prerequisites and build
 
