@@ -4,7 +4,7 @@
 
 <h1 align="center">SM64 RGDS</h1>
 
-<p align="center">A native dual-screen port of Super Mario 64 for the Anbernic RG DS Plus running Banana OS.</p>
+<p align="center">A native dual-screen port of Super Mario 64 for the Anbernic RG DS Plus and original RG DS (experimental) running Banana OS.</p>
 <p align="center"><em>Explore Peach's Castle on the top screen, with live level maps, HUD and music information below.</em></p>
 
 <p align="center">
@@ -66,7 +66,7 @@ For exact file paths and update instructions, see the [installation guide](docs/
 
 ## Compatibility and performance
 
-First launch, gameplay and settings were tested on the **RG DS Plus with Banana OS 0.6.0.1**. Other devices and firmware remain untested.
+First launch, gameplay and settings were tested on the **RG DS Plus with Banana OS 0.6.0.1**. Original **RG DS (640×480 per panel)** support is experimental and unverified on hardware. Use the same Banana OS ZIP.
 
 Performance has been very good in the maintainer's gameplay sessions, with no noticeable performance problems reported. Given the observed headroom, 1024×768 at a 60 FPS presentation target appears achievable and is worth trying. This is a qualitative expectation, not a measured sustained-60-FPS result at that resolution. Earlier title-screen tests at 320×240 recorded 59.48–60.00 host swaps/s with both screens active.
 

@@ -54,6 +54,7 @@ static void check(int sw,int sh,int dw,int dh){
 }
 int main(void){
     check(320,240,320,240);check(320,240,640,480);check(320,240,480,360);
+    check(320,240,1024,768);check(480,360,640,480);check(640,480,640,480);check(1024,768,640,480);
     check(320,240,240,320);check(320,240,137,103);check(19,13,47,31);
     check(47,31,19,13);check(1,1,7,11);check(7,11,1,1);
     return 0;
