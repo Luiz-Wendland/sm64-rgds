@@ -20,7 +20,7 @@ Git tree comparison confirmed that the original source, workflows, technical doc
 - [FINAL-P3-RENDERER.md](../FINAL-P3-RENDERER.md)
 - [FINAL-P4-CONSOLIDATION.md](../FINAL-P4-CONSOLIDATION.md)
 - [FINAL-SPECIAL-MENU.md](../FINAL-SPECIAL-MENU.md)
-- [VALIDACAO-RGDS.md](../VALIDACAO-RGDS.md)
+- [hardware-validation.md](../hardware-validation.md)
 - [MINIMAP-ARTWORK.md](../MINIMAP-ARTWORK.md)
 - [MENU-NOTICES.md](../MENU-NOTICES.md)
 

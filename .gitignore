@@ -1,0 +1,24 @@
+# Python bytecode (tools/tests are run with python3 -B, but keep caches out of Git)
+__pycache__/
+*.py[cod]
+
+# Local build outputs and private candidates (never committed)
+build/
+*.elf
+*.so
+*-private*.zip
+sm64-*.zip
+sm64-*.zip.cms
+
+# ROMs, extracted assets and saves (player-supplied, generated locally on device)
+*.z64
+*.n64
+*.v64
+baserom.us.z64
+base.zip
+rom-offsets-us.json
+
+# Device runtime state
+sm64ex-alo-exp/conf/
+sm64ex-alo-exp/res/
+launch.log

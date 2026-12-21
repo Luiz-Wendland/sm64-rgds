@@ -25,4 +25,4 @@ Earlier native builds on the RG DS Plus recorded the following host-side rates:
 | Later title screen, 320×240, both panels active | 59.48–60.00 |
 | Same title screen test, lower panel off | 59.82–60.02 |
 
-See [hardware validation](VALIDACAO-RGDS.md) and [historical experiments](development/history/legacy-experiments.md) for the original build identifiers, conditions and measurement limitations. Host swaps are not an independent panel-flip or unique-frame count. These are historical observations, not a controlled benchmark of the current release at 1024×768. A representative high-resolution test across heavier levels is still needed to quantify sustained performance.
+See [hardware validation](hardware-validation.md) and [historical experiments](development/history/legacy-experiments.md) for the original build identifiers, conditions and measurement limitations. Host swaps are not an independent panel-flip or unique-frame count. These are historical observations, not a controlled benchmark of the current release at 1024×768. A representative high-resolution test across heavier levels is still needed to quantify sustained performance.

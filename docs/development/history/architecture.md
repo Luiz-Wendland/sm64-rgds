@@ -26,7 +26,7 @@ We deliberately kept one SDL-owned DRM path rather than adding an independent co
 
 The work was not limited to rendering. Earlier and later tests required a reliable special menu, correct F2 + Start and F1 + Start behavior, separation of the analog stick from digital camera controls, preservation of the existing save format and an English first-launch flow. The lower screen could be darkened by the firmware launcher; restoring it through the firmware helper before asset preparation and after SDL teardown is part of the platform design, not a second display driver.
 
-The physical validation on 05 December 2026, on Banana OS 0.6.0.1, observed both displays, menu entry, preferences persisting and the original map/music marker presentation. At the title screen, 320×240, the older device-test ELF achieved 59.48–60.00 upper swaps/s with the lower display active and 59.82–60.02 with it disabled, with about 30 logic ticks/s. That is useful evidence for retaining the two-panel design, but the title screen is not the worst gameplay workload. The exact final candidate still needs its own physical regression checks, including audio, saving progress and suspend/resume. See [hardware validation](../../VALIDACAO-RGDS.md).
+The physical validation on 05 December 2026, on Banana OS 0.6.0.1, observed both displays, menu entry, preferences persisting and the original map/music marker presentation. At the title screen, 320×240, the older device-test ELF achieved 59.48–60.00 upper swaps/s with the lower display active and 59.82–60.02 with it disabled, with about 30 logic ticks/s. That is useful evidence for retaining the two-panel design, but the title screen is not the worst gameplay workload. The exact final candidate still needs its own physical regression checks, including audio, saving progress and suspend/resume. See [hardware validation](../../hardware-validation.md).
 
 ## 5. The long ROM-independent build effort
 
@@ -51,4 +51,4 @@ See [ROM-free development history](../../ROMFREE-HISTORY.md), [device-test and l
 
 The current approach is the best-supported technical foundation for our goals, not a claim that it is the fastest possible SM64 port or that every scene and release is certified at 60 FPS. The earlier native GLES results were a reason to preserve what worked; the current work improves maintainability, fidelity, UI, resource correctness and preparation. Future renderer changes need a real, matched workload and visible improvement to justify them.
 
-Current entry points: [development](../README.md), [hardware validation](../../VALIDACAO-RGDS.md), [release review](../../release-review.md).
+Current entry points: [development](../README.md), [hardware validation](../../hardware-validation.md), [release review](../../release-review.md).

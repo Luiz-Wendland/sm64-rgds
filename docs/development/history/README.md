@@ -7,7 +7,7 @@ This repository preserves the original source snapshot, local audit reports, tes
 
 - [ROM-free development history](../../ROMFREE-HISTORY.md)
 - [ROM-free device test](../../ROMFREE-DEVICE-TEST.md)
-- [Device validation notes](../../VALIDACAO-RGDS.md)
+- [Device validation notes](../../hardware-validation.md)
 - [P0 audit](../../FINAL-P0-AUDIT.md)
 - [P1 lower screen](../../FINAL-P1-LOWER-SCREEN.md)
 - [P2 portability](../../FINAL-P2-PORTABLE.md)
