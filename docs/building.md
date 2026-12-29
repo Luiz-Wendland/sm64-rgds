@@ -8,7 +8,8 @@ The root files are part of the build, not leftovers: `alo-hook.patch` is applied
 
 ## Prerequisites and build
 
-- AArch64 Linux host, native compiler, SDL2, libdrm and GLES development files.
+- AArch64 Linux host with a native compiler, or an x86_64 host with a public AArch64 cross compiler (`CROSS_CC`, see the [local build guide](ROMFREE-DEVICE-TEST.md)).
+- SDL2, libdrm and GLES development files for the target.
 - Pinned donor revision `7ac5fa9c0e4b8dd4c42b06a08d32549da887e722`.
 - Python 3 and dependencies in the [local build guide](ROMFREE-DEVICE-TEST.md).
 

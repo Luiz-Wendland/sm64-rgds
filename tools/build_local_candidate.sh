@@ -4,15 +4,38 @@
 set -euo pipefail
 usage() {
     printf '%s\n' 'Usage: bash tools/build_local_candidate.sh NEW_OUTPUT_DIRECTORY' \
-        'Native AArch64 Linux toolchain (or an AArch64 Linux container).' \
-        'JOBS=2 by default; output is a private device-test ZIP and audit evidence.' \
+        'Native AArch64 Linux toolchain (or an AArch64 Linux container), or a cross build:' \
+        '  CROSS_CC=/path/aarch64-linux-gcc CROSS_SDLCONFIG=/path/sdl2-config-cross.sh \\' \
+        '  SDL2_CFLAGS=-I.../include SDL2_LIBS="-L.../lib -l:libSDL2-2.0.so.0" \\' \
+        '  CROSS_DRM_CFLAGS=-I.../libdrm -I.../libdrm/include/drm \\' \
+        '  bash tools/build_local_candidate.sh NEW_OUTPUT_DIRECTORY' \
+        'JOBS=2 by default; the native run also writes a private device-test ZIP.' \
+        'A cross build produces the AArch64 ELF and its ABI audit only.' \
         'No ROM, extracted data, private GitHub Actions or release upload.'
 }
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then usage; exit 0; fi
 if [[ $# != 1 ]]; then usage >&2; exit 2; fi
-if [[ $(uname -m) != aarch64 || $(gcc -dumpmachine) != aarch64* ]]; then
-    printf '%s\n' 'Use an AArch64 Linux environment with native GCC (see docs/ROMFREE-DEVICE-TEST.md).' >&2
-    exit 2
+cross_cc=${CROSS_CC:-}
+if [[ -z "$cross_cc" ]]; then
+    if [[ $(uname -m) != aarch64 || $(gcc -dumpmachine) != aarch64* ]]; then
+        printf '%s\n' 'Use an AArch64 Linux environment with native GCC, or set CROSS_CC (see docs/ROMFREE-DEVICE-TEST.md).' >&2
+        exit 2
+    fi
+    native=1
+    cc_cmd=gcc; cxx_cmd=g++
+    sdl_config=sdl2-config
+    drm_cflags=$(pkg-config --cflags libdrm)
+else
+    native=0
+    [[ -x "$cross_cc" && "$($cross_cc -dumpmachine)" == aarch64* ]] || { echo 'CROSS_CC must be an executable AArch64 compiler' >&2; exit 2; }
+    : "${CROSS_SDLCONFIG:?set CROSS_SDLCONFIG to a sdl2-config-compatible script}'}"
+    : "${SDL2_CFLAGS:?set SDL2_CFLAGS for the target SDL2 headers}"
+    : "${SDL2_LIBS:?set SDL2_LIBS for the target SDL2 library}"
+    : "${CROSS_DRM_CFLAGS:?set CROSS_DRM_CFLAGS for the target libdrm headers}"
+    [[ -x "$CROSS_SDLCONFIG" ]] || { echo 'CROSS_SDLCONFIG must be executable' >&2; exit 2; }
+    cc_cmd=$cross_cc; cxx_cmd=${CROSS_CXX:-$($cross_cc -dumpmachine | sed 's/gcc$/g++/')}
+    sdl_config=$CROSS_SDLCONFIG
+    drm_cflags=$CROSS_DRM_CFLAGS
 fi
 jobs=${JOBS:-2}
 [[ "$jobs" =~ ^[1-9][0-9]*$ ]] && (( jobs <= 64 )) || { echo 'Invalid JOBS (1..64)' >&2; exit 2; }
@@ -20,8 +43,11 @@ root=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 out=$(realpath -m -- "$1")
 [[ "$out" != / && ! -e "$out" && ! -L "$out" ]] || { echo 'Output must be a new directory' >&2; exit 2; }
 [[ -z $(git -C "$root" status --porcelain --untracked-files=all) ]] || { echo 'Use a clean committed source checkout (including untracked files)' >&2; exit 2; }
-for cmd in git gcc g++ make readelf python3 sdl2-config pkg-config sha256sum; do command -v "$cmd" >/dev/null; done
-pkg-config --exists libdrm
+for cmd in git make readelf python3 sha256sum; do command -v "$cmd" >/dev/null; done
+if [[ $native == 1 ]]; then
+    for cmd in gcc g++ sdl2-config pkg-config; do command -v "$cmd" >/dev/null; done
+    pkg-config --exists libdrm
+fi
 unset PYTHONOPTIMIZE
 mkdir -p -- "$(dirname -- "$out")"
 work=$(mktemp -d)
@@ -48,8 +74,8 @@ stage_sources() {
     (cd "$root" && cp -- "${sources[@]}" "$donor/src/extras/")
     cp "$root"/tools/{collision-us.inc,collision.ld,collision_recipe.py,link_collision.py} "$donor/src/extras/"
 }
-flags=(NOEXTRACT=1 VERSION=us EXTERNAL_DATA=1 CROSS= CC=gcc CXX=g++ TARGET_ARCH=armv8-a
-    SDLCONFIG=sdl2-config "BANANA_DRM_CFLAGS=$(pkg-config --cflags libdrm)"
+flags=(NOEXTRACT=1 VERSION=us EXTERNAL_DATA=1 CROSS= CC="$cc_cmd" CXX="$cxx_cmd" TARGET_ARCH=armv8-a
+    SDLCONFIG="$sdl_config" "BANANA_DRM_CFLAGS=$drm_cflags"
     USE_GLES=1 HIGH_FPS_PC=1 BANANA_SECOND=1 BANANA_ROM_TABLES=1 BANANA_ROM_COLLISION=1)
 
 stage_sources
@@ -70,10 +96,13 @@ python3 -B tools/stage_source_only.py --donor "$donor" --contracts "$contracts"
 make -C "$donor" -j"$jobs" banana-romfree-elf EXE=build/us_pc/game.elf "${flags[@]}" \
     BANANA_ROM_VERTICES=1 BANANA_ROM_ARRAYS=1 BANANA_ROM_GFX=1 BANANA_ROM_SCRIPTS=1
 elf="$donor/build/us_pc/game.elf"
-gcc -std=c11 -O2 -Wall -Wextra -Werror tools/firstboot_loading.c \
-    -o "$work/prepare-loading" $(sdl2-config --cflags --libs)
-gcc -std=c11 -O3 -Wall -Wextra -Werror -fPIC -shared tools/anchor_scan.c -o "$work/anchor-scan.so"
-python3 -B tests/romfree-anchor-scan.py --library "$work/anchor-scan.so"
+if [[ $native == 1 ]]; then
+    # Host-side helpers for the device-test ZIP; a cross build stops at the ELF.
+    gcc -std=c11 -O2 -Wall -Wextra -Werror tools/firstboot_loading.c \
+        -o "$work/prepare-loading" $(sdl2-config --cflags --libs)
+    gcc -std=c11 -O3 -Wall -Wextra -Werror -fPIC -shared tools/anchor_scan.c -o "$work/anchor-scan.so"
+    python3 -B tests/romfree-anchor-scan.py --library "$work/anchor-scan.so"
+fi
 
 # The same strict reservation and source-resource gates as public CI.
 python3 -B - "$contracts" "$elf" "$result" <<'PY'
@@ -133,8 +162,28 @@ abi_args=()
 if [[ -n ${SM64_TARGET_ROOTFS:-} ]]; then
     abi_args+=(--rootfs "$SM64_TARGET_ROOTFS")
 fi
-python3 -B tools/audit_target_abi.py "$elf" "$work/prepare-loading" "$work/anchor-scan.so" \
-    --out "$result/target-abi.json" "${abi_args[@]}"
+if [[ $native == 1 ]]; then
+    python3 -B tools/audit_target_abi.py "$elf" "$work/prepare-loading" "$work/anchor-scan.so" \
+        --out "$result/target-abi.json" "${abi_args[@]}"
+else
+    python3 -B tools/audit_target_abi.py "$elf" --out "$result/target-abi.json" "${abi_args[@]}"
+    cp -- "$elf" "$result/game.elf"
+    {
+        printf 'source_commit='; git rev-parse HEAD
+        printf 'donor_commit=%s\n' "$pin"
+        printf 'candidate_elf_sha256='; sha256sum "$elf" | cut -d' ' -f1
+        printf 'build_mode=cross\n'
+        readelf -h "$elf"
+        readelf -d "$elf"
+        readelf --version-info "$elf"
+    } > "$result/build-info.txt"
+    [[ ! -e "$out" && ! -L "$out" ]]
+    mv -T --no-clobber -- "$result" "$out"
+    result=''
+    printf 'Cross-built AArch64 ELF: %s/game.elf\n' "$out"
+    printf '%s\n' 'ELF and ABI audit only; the device-test ZIP needs AArch64 host helpers.'
+    exit 0
+fi
 archive=sm64-private-device-test-not-release.zip
 python3 -B tools/package_candidate.py --elf "$elf" --contracts "$contracts" \
     --loading "$work/prepare-loading" --scanner "$work/anchor-scan.so" --out "$result/$archive"

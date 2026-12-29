@@ -43,8 +43,31 @@ docker run --rm --platform linux/arm64 \
 Do not mount the ROM into that container. The ARM64 Ubuntu build is a
 test candidate, not a verified BananaOS SDK/sysroot build; compare
 the GLIBC/GLIBCXX and shared library requirements in `build-info.txt`
-against the device if launch fails. The cross-SDK build is not covered
-by this native helper. Docker emulation can be slow.
+against the device if launch fails. Docker emulation can be slow.
+
+## Cross build from an x86_64 Linux host
+
+The helper also accepts a cross compiler, so an x86_64 machine can build
+the AArch64 ELF without a container. It needs any public AArch64
+cross-compiler (for example the Bootlin
+`aarch64--glibc--stable-2025.08-1` release from
+<https://toolchains.bootlin.com/>), target SDL2 headers and
+`libSDL2-2.0.so.0`, and the libdrm headers. The cross path stops after
+the ELF and its ABI audit; the device-test ZIP needs native host helpers,
+so run the native or container path for a full package.
+
+```sh
+CROSS_CC=/path/to/aarch64-buildroot-linux-gnu-gcc \
+CROSS_SDLCONFIG="$PWD/tools/sdl2-config-cross.sh" \
+SDL2_CFLAGS="-I/path/to/SDL2/include" \
+SDL2_LIBS="-L/path/to/usr/lib -l:libSDL2-2.0.so.0" \
+CROSS_DRM_CFLAGS="-I/path/to/libdrm -I/path/to/libdrm/include/drm" \
+JOBS=4 bash tools/build_local_candidate.sh "$HOME/sm64-cross"
+```
+
+`tools/sdl2-config-cross.sh` only prints what those variables hold, so the
+same helper works with any SDK layout. `build-info.txt` records the ELF
+digest, `readelf -h`, `readelf -d` and the version requirements.
 
 ## Exact local candidate audit and device test
 
