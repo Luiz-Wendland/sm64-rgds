@@ -400,5 +400,5 @@ def main():
                   "rom" if "expected exact us" in message or "rom incorrect" in message or
                       (isinstance(exc,FileNotFoundError) and Path(exc.filename or "").name=="baserom.us.z64") else "prepare")
             print("BANANA-ERROR:",code,flush=True)
-        p.exit(1,"Falha na preparacao local: "+str(exc)+"\n")
+        p.exit(1,"Local preparation failed: "+str(exc)+"\n")
 if __name__=="__main__":main()
