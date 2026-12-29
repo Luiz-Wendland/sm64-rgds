@@ -22,7 +22,7 @@ if [[ -z "$cross_cc" ]]; then
         exit 2
     fi
     native=1
-    cc_cmd=gcc; cxx_cmd=g++
+    cc_cmd=gcc; cxx_cmd=g++; cross=
     sdl_config=sdl2-config
     drm_cflags=$(pkg-config --cflags libdrm)
 else
@@ -37,6 +37,9 @@ else
     if [[ -n ${CROSS_CXX:-} ]]; then cxx_cmd=$CROSS_CXX
     elif [[ "$cross_cc" == *gcc && -x "${cross_cc%gcc}g++" ]]; then cxx_cmd=${cross_cc%gcc}g++
     else echo 'set CROSS_CXX to a matching C++ compiler' >&2; exit 2; fi
+    # The donor Makefile builds OBJCOPY/CPP from CROSS; keep it a full path prefix.
+    [[ "$cross_cc" == *gcc ]] && cross=${cross_cc%gcc} || { echo 'CROSS_CC must end in gcc' >&2; exit 2; }
+    [[ -x "${cross}objcopy" && -x "${cross}cpp" ]] || { echo 'CROSS_CC needs sibling objcopy and cpp' >&2; exit 2; }
     sdl_config=$CROSS_SDLCONFIG
     drm_cflags=$CROSS_DRM_CFLAGS
 fi
@@ -77,7 +80,7 @@ stage_sources() {
     (cd "$root" && cp -- "${sources[@]}" "$donor/src/extras/")
     cp "$root"/tools/{collision-us.inc,collision.ld,collision_recipe.py,link_collision.py} "$donor/src/extras/"
 }
-flags=(NOEXTRACT=1 VERSION=us EXTERNAL_DATA=1 CROSS= CC="$cc_cmd" CXX="$cxx_cmd" TARGET_ARCH=armv8-a
+flags=(NOEXTRACT=1 VERSION=us EXTERNAL_DATA=1 CROSS="$cross" CC="$cc_cmd" CXX="$cxx_cmd" TARGET_ARCH=armv8-a
     SDLCONFIG="$sdl_config" "BANANA_DRM_CFLAGS=$drm_cflags"
     USE_GLES=1 HIGH_FPS_PC=1 BANANA_SECOND=1 BANANA_ROM_TABLES=1 BANANA_ROM_COLLISION=1)
 
