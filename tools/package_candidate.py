@@ -37,31 +37,32 @@ ARTWORK_NOTICE="MINIMAP-ARTWORK.md"
 ARTWORK_SHA256="1878f3fdbf7e165e1c2f3a67ea601ce2aac24b8e72c09f6b0d4192ba559ca2bd"
 ARTWORK_SIZE=12770674
 MANIFEST=GAME+"/BUILD-MANIFEST.json"
-DOC="""SM64 RG DS Plus - CANDIDATO PRIVADO, NAO DISTRIBUIR
+DOC="""SM64 RG DS Plus - PRIVATE CANDIDATE, DO NOT DISTRIBUTE
 
-1. Feche o jogo. Extraia o ZIP na pasta Ports, preservando a estrutura.
-   Em uma atualizacao, substitua os arquivos do pacote, sem apagar a pasta
-   sm64ex-alo-exp, baserom.us.z64, conf/, res/, caches ou rom-offsets-us.json.
-   O BUILD-MANIFEST.json registra os arquivos desta compilacao. Nao e
-   necessario apagar o cache: o instalador verifica se pode reutiliza-lo.
-2. Coloque sua ROM US 1.0 validada em sm64ex-alo-exp/baserom.us.z64.
-3. Abra o launcher no BananaOS. O candidato formato 5 atual nao exige
-   importar PNGs do donor. Para outros perfis, siga as instrucoes de
-   recursos locais somente se o log indicar arquivos faltando.
-   A tabela opcional rom-offsets-us.json pode acelerar a primeira
-   abertura, mas nao e obrigatoria e nao contem os dados dos assets.
-   A tabela e atualizada localmente apos uma reconstrucao validada.
-   Os recursos do jogo serao reconstruidos
-   localmente. A tela de preparo, quando incluida, acompanha as etapas
-   reais e fecha antes de iniciar o jogo. O cache valido pula essa tela.
-   Nenhum compilador ou download sera chamado no aparelho.
-   O minimap.pack original ja esta incluido ao lado de game.elf.\n   O jogo usa os mapas e banners originais diretamente, sem alterar\n   o HUD da ROM. Se faltar um mapa, usa o terreno gerado; sem banner,\n   nao mostra texto generico. Creditos: MINIMAP-ARTWORK.md.
-   Seus saves ficam em conf/ dentro da pasta do candidato.
+1. Close the game. Extract the ZIP into the Ports folder, preserving the layout.
+   When updating, replace the package files without deleting the
+   sm64ex-alo-exp folder, baserom.us.z64, conf/, res/, caches, or
+   rom-offsets-us.json. BUILD-MANIFEST.json records the files from this build.
+   You do not need to delete the cache: the installer checks whether it can be
+   reused.
+2. Place your validated US 1.0 ROM at sm64ex-alo-exp/baserom.us.z64.
+3. Open the launcher in BananaOS. The current format 5 candidate does not
+   require importing PNGs from the donor. For other profiles, follow the local
+   asset instructions only if the log reports missing files.
+   The optional rom-offsets-us.json table can speed up first launch, but is not
+   required and contains no asset data. It is updated locally after a validated
+   rebuild.
+   Game assets are rebuilt locally. The preparation screen, when included,
+   tracks the real steps and closes before the game starts. A valid cache skips
+   that screen.
+   No compiler or download is invoked on the device.
+   The original minimap.pack is already included alongside game.elf.\n   The game uses the original maps and banners directly, without altering the\n   ROM HUD. If a map is missing, it falls back to generated terrain; without a\n   banner, no generic text is shown. Credits: MINIMAP-ARTWORK.md.
+   Your saves are stored in conf/ inside the candidate folder.
 
-Este ZIP nao inclui ROM, base.zip, caches, saves ou PNGs soltos.
-Inclui apenas o minimap.pack original versionado como arte complementar.
-A compilacao independente da ROM nao prova que todo o ELF esta livre de
-dados originais. Este pacote nao e liberado para redistribuicao.
+This ZIP does not include a ROM, base.zip, caches, saves, or loose PNGs.
+It includes only the original versioned minimap.pack as complementary artwork.
+ROM-independent compilation does not prove the entire ELF is free of original
+data. This package is not cleared for redistribution.
 """
 
 def need(ok,msg):

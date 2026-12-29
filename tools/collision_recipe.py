@@ -43,6 +43,6 @@ def prepare(rom, decode, path):
     for _, name, block, offset, size, crc in rows:
         chunk = swap16(blocks[block][offset:offset + size])
         if len(chunk) != size or zlib.crc32(chunk) != crc:
-            raise ValueError(f"Colisão divergente na ROM: {name}")
+            raise ValueError(f"Mismatched collision data in ROM: {name}")
         payload.extend(chunk)
     return payload
