@@ -84,6 +84,10 @@ Performance has been very good in the maintainer's gameplay sessions, with no no
 
 Early GLES tests demonstrated a promising foundation. This port preserves the existing native renderer rather than replacing it, focusing on dual-screen integration, resource management, menu consistency and ROM-independent preparation.
 
+### Build inputs and independence
+
+This repository is self-contained for maintenance. A build uses only the files here plus one pinned public donor revision, `AloUltraExt/sm64ex-alo` at `7ac5fa9c0e4b8dd4c42b06a08d32549da887e722`. No private repository, submodule, sibling checkout or pre-generated file is required, and no ROM is read at build time. The private `rgds64` and `dobra-rgds` projects are not used, so ownership can be transferred without them. See the [build guide](docs/building.md).
+
 [Development retrospective](docs/development/history/architecture.md) · [Historical evidence](docs/development/history/README.md) · [Build guide](docs/building.md) · [Release review](docs/release-review.md) · [Contributing](CONTRIBUTING.md)
 
 ## Credits
