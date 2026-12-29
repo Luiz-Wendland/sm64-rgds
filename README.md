@@ -72,7 +72,7 @@ For exact file paths and update instructions, see the [installation guide](docs/
 
 ## Compatibility and performance
 
-First launch, gameplay and settings were tested on the **RG DS Plus with Banana OS 0.6.0.1**. Original **RG DS (640×480 per panel)** support is experimental and unverified on hardware. Use the same Banana OS ZIP. Newer Banana OS releases still need a proper retest on the Plus. The open release and provenance checks are tracked in the [release review](docs/release-review.md).
+First launch, gameplay and settings were tested on the **RG DS Plus** (Banana OS 0.6.0.1 originally; retested on the Plus on 2026-12-29 after the independence cleanup). Original **RG DS (640×480 per panel)** support is experimental and unverified on hardware. Use the same Banana OS ZIP. The open release and provenance checks are tracked in the [release review](docs/release-review.md).
 
 Performance has been very good in the maintainer's gameplay sessions, with no noticeable performance problems reported. Given the observed headroom, 1024×768 at a 60 FPS presentation target appears achievable and is worth trying. This is a qualitative expectation, not a measured sustained-60-FPS result at that resolution. Earlier title-screen tests at 320×240 recorded 59.48–60.00 host swaps/s with both screens active.
 

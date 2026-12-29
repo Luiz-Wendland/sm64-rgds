@@ -22,3 +22,5 @@ rom-offsets-us.json
 sm64ex-alo-exp/conf/
 sm64ex-alo-exp/res/
 launch.log
+*.sav
+*.srm
