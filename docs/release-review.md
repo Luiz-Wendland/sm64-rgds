@@ -18,6 +18,7 @@ The hash was calculated locally and matched against the GitHub asset digest. The
 - [x] Verify the current archive locally with `sha256sum` and `unzip -t`.
 - [x] Check archive inventory, the build manifest and the bundled minimap artwork with the [package verifier](building.md).
 - [ ] Confirm there are no ROMs, generated retail assets, saves, keys, private inputs or unintended files. A source-only build does not by itself prove complete ELF/data provenance.
+- [ ] `minimap.pack` (12.8 MB bundled artwork): provenance and redistribution terms are still open. This is a known open item for the next maintainer; do not treat the pack as cleared for redistribution until its source and terms are documented (see [artwork](MINIMAP-ARTWORK.md)).
 - [ ] Resolve redistribution terms and include all applicable notices (see [artwork](MINIMAP-ARTWORK.md), [menu notices](MENU-NOTICES.md) and [consolidation audit](FINAL-P4-CONSOLIDATION.md)).
 - [ ] Test fresh preparation, cache reuse, normal gameplay on both screens, settings, save/reload, suspend/resume, audio and normal exit on the exact binary.
 - [ ] Confirm the original map, music banners and menu function on the target hardware; distinguish presentation targets from measured performance.

@@ -47,6 +47,12 @@ Built on [GASQBDUV's original Super Mario 64 port for Banana OS](https://github.
 
 ## Download and installation
 
+> **Note (2026-12-29):** the v1.0.1 release ships only `game.elf`, with no
+> installable ZIP yet. The latest installable release is
+> [v1.0.0](https://github.com/Luiz-Wendland/sm64-rgds/releases/tag/v1.0.0);
+> download `sm64-rgds-prebuilt.zip` from there until a v1.0.1 package is
+> published.
+
 | Banana OS · RG DS Plus | |
 | --- | --- |
 | **[Download sm64-rgds-prebuilt.zip](https://github.com/Luiz-Wendland/sm64-rgds/releases/latest/download/sm64-rgds-prebuilt.zip)** | Prebuilt ARM64 package |
