@@ -1,5 +1,5 @@
-"""elfmini.py: leitor minimo de ELF32/ELF64 (big ou little endian), so o que o port precisa:
-secoes, simbolos e relocacoes (REL e RELA). Sem dependencias."""
+"""elfmini.py: minimal ELF32/ELF64 reader (big or little endian), only what the port needs:
+sections, symbols, and relocations (REL and RELA). No external dependencies."""
 import struct
 
 SHT_PROGBITS, SHT_SYMTAB, SHT_RELA, SHT_NOBITS, SHT_REL = 1, 2, 4, 8, 9
@@ -15,7 +15,7 @@ class Elf:
     def __init__(self, path):
         d = open(path, "rb").read()
         if len(d) < 16 or d[:4] != b"\x7fELF" or d[4] not in (1, 2) or d[5] not in (1, 2):
-            raise ValueError("ELF invalido: " + str(path))
+            raise ValueError("invalid ELF: " + str(path))
         self.path = path
         self.data = d
         self.bits = 32 if d[4] == 1 else 64
@@ -30,9 +30,9 @@ class Elf:
             section_fmt = "IIQQQQIIQQ"
         if shnum and (shentsize < struct.calcsize(e + section_fmt) or
                       shstrndx >= shnum or shoff + shnum * shentsize > len(d)):
-            raise ValueError("tabela de secoes ELF invalida: " + str(path))
+            raise ValueError("invalid ELF section table: " + str(path))
         if shoff and not shnum:
-            raise ValueError("numeracao estendida ELF nao suportada: " + str(path))
+            raise ValueError("extended ELF numbering not supported: " + str(path))
         self.sections = []
         for i in range(shnum):
             f = struct.unpack_from(e + section_fmt, d, shoff + i * shentsize)
@@ -41,7 +41,7 @@ class Elf:
             s.name = f[0]
             s.type, s.flags, s.addr, s.off, s.size, s.link, s.info, s.alignment, s.entsize = f[1:]
             if s.type != SHT_NOBITS and s.off + s.size > len(d):
-                raise ValueError("secao ELF fora do arquivo: " + str(path))
+                raise ValueError("ELF section out of bounds: " + str(path))
             self.sections.append(s)
         if shnum:
             stroff = self.sections[shstrndx].off
@@ -59,7 +59,7 @@ class Elf:
         return self.data[s.off:s.off + s.size]
 
     def symbols(self):
-        """lista de (nome, valor, tamanho, tipo, bind, shndx)"""
+        """list of (name, value, size, type, bind, shndx)"""
         if self._syms is not None:
             return self._syms
         e, d = self.e, self.data
@@ -72,7 +72,7 @@ class Elf:
             width = struct.calcsize(e + fmt)
             ent = s.entsize or width
             if ent < width or s.size % ent:
-                raise ValueError("tabela de simbolos ELF invalida")
+                raise ValueError("invalid ELF symbol table")
             for k in range(s.size // ent):
                 fields = struct.unpack_from(e + fmt, d, s.off + k * ent)
                 if self.bits == 32:
@@ -86,7 +86,7 @@ class Elf:
         return out
 
     def relocs_for(self, sec):
-        """deslocamentos (dentro da secao `sec`) que tem relocacao"""
+        """offsets (within section `sec`) that have relocations"""
         e, d = self.e, self.data
         offs = []
         for s in self.sections:
@@ -94,7 +94,7 @@ class Elf:
                 width = (8 if s.type == SHT_REL else 12) if self.bits == 32 else (16 if s.type == SHT_REL else 24)
                 ent = s.entsize or width
                 if ent < width or s.size % ent:
-                    raise ValueError("tabela de relocacoes ELF invalida")
+                    raise ValueError("invalid ELF relocation table")
                 for k in range(s.size // ent):
                     off, = struct.unpack_from(e + ("I" if self.bits == 32 else "Q"), d, s.off + k * ent)
                     offs.append(off)

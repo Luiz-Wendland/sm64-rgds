@@ -16,7 +16,7 @@ from collision_recipe import prepare as prepare_collision
 def decompress_mio0(rom, base, needed):
     magic, size, pairs, plain = struct.unpack_from(">4sIII", rom, base)
     if magic != b"MIO0" or not 0 < needed <= size:
-        raise ValueError("Receita MIO0 inválida")
+        raise ValueError("Invalid MIO0 recipe")
     from deferred_lookup import current,block_image
     if current(rom) is not None:
         decoded=block_image(rom,base)
@@ -49,7 +49,7 @@ def rgba(raw, encoding):
         return bytes(value for i, a in struct.iter_unpack("BB", raw)
                      for value in (i, i // 5, i // 5, a))
     if encoding != "rgba16":
-        raise ValueError(f"Formato de sprite desconhecido: {encoding}")
+        raise ValueError(f"Unknown sprite format: {encoding}")
     pixels = bytearray()
     for (pixel,) in struct.iter_unpack(">H", raw):
         for shift in (11, 6, 1):
@@ -62,17 +62,17 @@ def rgba(raw, encoding):
 def dma_table(rom, offset, expected_count, destination_limit, convert):
     count, _ = struct.unpack_from(">II", rom, offset)
     if count != expected_count:
-        raise ValueError("Tabela DMA inesperada na ROM")
+        raise ValueError("Unexpected DMA table in ROM")
     # AArch64: count, padding, null pointer, then pairs of u32 offset/size.
     image = bytearray(struct.pack("<I4xQ", count, 0) + bytes(count * 8))
     for i in range(count):
         start, size = struct.unpack_from(">II", rom, offset + 8 + 8 * i)
         data = bytes(rom[offset + start:offset + start + size])
         if len(data) != size:
-            raise ValueError("Entrada DMA truncada")
+            raise ValueError("Truncated DMA entry")
         data = convert(i, data)
         if len(data) > destination_limit:
-            raise ValueError("Entrada DMA maior que o buffer do jogo")
+            raise ValueError("DMA entry exceeds game buffer")
         image.extend(bytes(-len(image) % 16))
         struct.pack_into("<II", image, 16 + i * 8, len(image), len(data))
         image.extend(data)
@@ -83,7 +83,7 @@ def dma_table(rom, offset, expected_count, destination_limit, convert):
 def animation(_index, record):
     flags, divisor, start, loop, end, joints, values, indices, size = struct.unpack_from(">6hIII", record)
     if len(record) != size or not 24 <= indices <= values <= size or size % 2:
-        raise ValueError("Animação US inválida")
+        raise ValueError("Invalid US animation")
     words = record[indices:]
     body = bytearray(len(words))
     body[::2], body[1::2] = words[1::2], words[::2]
@@ -182,8 +182,8 @@ def main():
             generate(rom,args.destination)
     except FileNotFoundError as exc:
         if exc.filename==str(args.rom):
-            parser.exit(1,f"ROM ausente: coloque baserom.us.z64 em {args.rom.parent}.\n")
-        parser.exit(1,f"Nao foi possivel preparar o jogo: {exc}\n")
+            parser.exit(1,f"Missing ROM: place baserom.us.z64 in {args.rom.parent}.\n")
+        parser.exit(1,f"Unable to prepare the game: {exc}\n")
     except (OSError,ValueError) as exc:
         parser.exit(1,f"{exc}\n")
 
