@@ -33,7 +33,10 @@ else
     : "${SDL2_LIBS:?set SDL2_LIBS for the target SDL2 library}"
     : "${CROSS_DRM_CFLAGS:?set CROSS_DRM_CFLAGS for the target libdrm headers}"
     [[ -x "$CROSS_SDLCONFIG" ]] || { echo 'CROSS_SDLCONFIG must be executable' >&2; exit 2; }
-    cc_cmd=$cross_cc; cxx_cmd=${CROSS_CXX:-$($cross_cc -dumpmachine | sed 's/gcc$/g++/')}
+    cc_cmd=$cross_cc
+    if [[ -n ${CROSS_CXX:-} ]]; then cxx_cmd=$CROSS_CXX
+    elif [[ "$cross_cc" == *gcc && -x "${cross_cc%gcc}g++" ]]; then cxx_cmd=${cross_cc%gcc}g++
+    else echo 'set CROSS_CXX to a matching C++ compiler' >&2; exit 2; fi
     sdl_config=$CROSS_SDLCONFIG
     drm_cflags=$CROSS_DRM_CFLAGS
 fi
