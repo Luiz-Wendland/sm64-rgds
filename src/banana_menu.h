@@ -25,6 +25,7 @@ void banana_menu_shutdown(void);
 void banana_menu_panel_lost(void);
 void banana_ui_resume(void);
 void banana_ui_shutdown(void);
+void banana_audio_pause(int paused);
 void banana_audio_resume(int menu_open);
 void banana_audio_event(const SDL_Event *event);
 void banana_audio_retry(void);
